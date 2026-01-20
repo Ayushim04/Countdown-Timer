@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Timer Pro | Unified Mentor</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        body {
+            /* Beautiful "Nebula" Wallpaper */
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), 
+                        url('https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&q=80&w=2022');
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .container {
+            background: rgba(20, 20, 30, 0.85); /* Dark Glass Effect */
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 50px rgba(0, 200, 255, 0.15);
+            text-align: center;
+            width: 450px; /* Made wider to fit Hours */
+            max-width: 90vw; /* Mobile responsiveness */
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            color: #00d2ff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
+        }
+
+        .input-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        /* Styling the Hour/Minute/Second boxes */
+        .input-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            width: 80px;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.1);
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 1.5rem;
+            text-align: center;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input[type="number"]:focus {
+            border-color: #00d2ff;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        /* Hides the small arrows in number inputs */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        label {
+            font-size: 0.75rem;
+            margin-top: 8px;
+            color: #aaa;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #00d2ff, #007aff);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 210, 255, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 210, 255, 0.5);
+        }
+
+        .preset-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .preset-btn {
+            padding: 10px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: white;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .preset-btn:hover {
+            background: rgba(0, 210, 255, 0.2);
+            border-color: #00d2ff;
+        }
+
+        /* Pulse animation for running timer */
+        .timer-running {
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Fade-in animation for messages */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+                width: 95vw;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .input-group {
+                gap: 10px;
+            }
+
+            input[type="number"] {
+                width: 60px;
+                padding: 10px;
+                font-size: 1.2rem;
+            }
+
+            .timer-display {
+                font-size: 3rem;
+            }
+
+            .preset-buttons {
+                gap: 5px;
+            }
+
+            .preset-btn {
+                padding: 8px 10px;
+                font-size: 0.8rem;
+            }
+        }
+
+        /* The Big Timer Display */
+        .timer-display {
+            margin-top: 35px;
+            font-size: 4.5rem;
+            font-weight: 700;
+            font-family: 'Courier New', monospace; 
+            text-shadow: 0 0 20px rgba(0, 210, 255, 0.5);
+            line-height: 1;
+        }
+
+        #message {
+            margin-top: 20px;
+            height: 20px;
+            color: #ff4757;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Study Timer Pro</h1>
+
+        <div class="preset-buttons">
+            <button class="preset-btn" data-minutes="25">Pomodoro (25m)</button>
+            <button class="preset-btn" data-minutes="5">Short Break (5m)</button>
+            <button class="preset-btn" data-minutes="15">Long Break (15m)</button>
+        </div>
+
+        <div class="input-group">
+            <div class="input-wrapper">
+                <input type="number" id="hourInput" placeholder="00" min="0" max="99">
+                <label>HOURS</label>
+            </div>
+
+            <div class="input-wrapper">
+                <input type="number" id="minInput" placeholder="00" min="0" max="59">
+                <label>MINUTES</label>
+            </div>
+
+            <div class="input-wrapper">
+                <input type="number" id="secInput" placeholder="00" min="0" max="59">
+                <label>SECONDS</label>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: center; margin-bottom: 25px;">
+            <button id="startBtn">Start Focus Session</button>
+            <button id="resetBtn">Reset</button>
+        </div>
+
+        <div class="timer-display" id="display">00:00:00</div>
+        <div id="message"></div>
+    </div>
+
+    <script>
+        let countdown;
+        let isRunning = false;
+        let isPaused = false;
+        let totalSeconds = 0;
+        const display = document.getElementById('display');
+        const message = document.getElementById('message');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const audio = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-alarm-digital-clock-beep-989.mp3');
+
+        // Preset buttons event listeners
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const minutes = parseInt(this.getAttribute('data-minutes'));
+                document.getElementById('hourInput').value = '';
+                document.getElementById('minInput').value = minutes;
+                document.getElementById('secInput').value = '';
+                startTimer();
+            });
+        });
+
+        startBtn.addEventListener('click', function() {
+            if (!isRunning) {
+                startTimer();
+            } else {
+                togglePause();
+            }
+        });
+
+        function startTimer() {
+            // 1. Get values from all 3 boxes (default to 0 if empty)
+            let hours = parseInt(document.getElementById('hourInput').value) || 0;
+            let minutes = parseInt(document.getElementById('minInput').value) || 0;
+            let seconds = parseInt(document.getElementById('secInput').value) || 0;
+
+            // 2. Convert everything to total seconds
+            totalSeconds = (hours * 3600) + (minutes * 60) + seconds;
+
+            if (totalSeconds <= 0) {
+                alert("Please enter a time to study!");
+                return;
+            }
+
+            // 3. Reset previous timers
+            clearInterval(countdown);
+            message.innerText = "";
+            message.classList.remove('fade-in');
+            isRunning = true;
+            isPaused = false;
+            startBtn.innerText = "Pause";
+            display.classList.add('timer-running');
+
+            // 4. Update display immediately
+            updateDisplay(totalSeconds);
+
+            // 5. Start the countdown
+            countdown = setInterval(() => {
+                if (!isPaused) {
+                    totalSeconds--;
+                    updateDisplay(totalSeconds);
+
+                    if (totalSeconds <= 0) {
+                        clearInterval(countdown);
+                        isRunning = false;
+                        startBtn.innerText = "Start Focus Session";
+                        display.classList.remove('timer-running');
+                        message.innerText = "SESSION COMPLETE!";
+                        message.classList.add('fade-in');
+                        audio.play();
+                    }
+                }
+            }, 1000);
+        }
+
+        function togglePause() {
+            isPaused = !isPaused;
+            startBtn.innerText = isPaused ? "Resume" : "Pause";
+            if (isPaused) {
+                display.classList.remove('timer-running');
+            } else {
+                display.classList.add('timer-running');
+            }
+        }
+
+        resetBtn.addEventListener('click', function() {
+            clearInterval(countdown);
+            isRunning = false;
+            isPaused = false;
+            totalSeconds = 0;
+            startBtn.innerText = "Start Focus Session";
+            display.innerText = "00:00:00";
+            display.classList.remove('timer-running');
+            message.innerText = "";
+            message.classList.remove('fade-in');
+        });
+
+        // Helper to format HH:MM:SS
+        function updateDisplay(totalSec) {
+            const h = Math.floor(totalSec / 3600);
+            const m = Math.floor((totalSec % 3600) / 60);
+            const s = totalSec % 60;
+
+            // Adds a "0" in front if needed (e.g., 1 hour, 5 mins, 9 secs -> 01:05:09)
+            display.innerText = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+    </script>
+
+</body>
+</html>
